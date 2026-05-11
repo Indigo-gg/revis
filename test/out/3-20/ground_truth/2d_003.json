@@ -1,0 +1,54 @@
+{
+  "scene_id": "2d_003",
+  "technique": "2d",
+  "global_env": {
+    "background_color": "#1E1E1E",
+    "lighting_model": "shaded",
+    "coloring_state": "mapped",
+    "colormap_category": "diverging",
+    "colormap_name": "CoolWarm"
+  },
+  "object_attrs": {
+    "representation": "crinkle",
+    "orientation": "oblique",
+    "interpolation": "smooth"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "plane_origin": [
+      0.015491703033447268,
+      0.18064942891143254,
+      -0.27333300018310547
+    ],
+    "plane_normal": [
+      0.5,
+      0.5,
+      0.707
+    ],
+    "scalar_range": [
+      0.0,
+      371.8294982910156
+    ],
+    "scalar_field": "Temperature"
+  },
+  "camera": {
+    "position": [
+      0.015491703033447268,
+      0.5640190098430544,
+      -0.27333300018310547
+    ],
+    "focal_point": [
+      0.015491703033447268,
+      0.18064942891143254,
+      -0.27333300018310547
+    ],
+    "view_up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  }
+}

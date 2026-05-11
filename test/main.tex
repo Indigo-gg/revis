@@ -1,0 +1,571 @@
+% !TEX program = lualatex
+
+\documentclass[UTF8,fontset=fandol]{ctexart}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{booktabs,multirow,longtable,amsmath,amssymb}
+\title{基于多模态融合的智能代码生成}
+\author{赵光辉 }
+\date{January 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+可视化图像视觉特征提取
+
+\subsection{1. 全局渲染环境 (Global Rendering Environment)}
+\textbf{说明：} 只有当画面中检测到“数值映射颜色”时，才需要匹配颜色表；如果是纯色几何体，则跳过颜色表识别。
+
+\subsubsection{颜色映射 (Colormap / Transfer Function)}
+\begin{itemize}
+  \item \textbf{Global Coloring State (全局着色状态)}
+    \begin{itemize}
+      \item \textbf{Mapped (映射)}：画面中有明显的色彩过渡（Rainbow, Viridis等），代表数值变化。
+      \item \textbf{Uniform / Solid (纯色/单色)}：所有物体都是单一颜色，无需匹配颜色表名称。
+    \end{itemize}
+
+  \item \textbf{Colormap topk(仅在 Mapped 状态下提取)}
+    \begin{itemize}
+      \item \textbf{Category}：Rainbow, Perceptually Uniform (Viridis等), Diverging (红蓝发散), Grayscale.
+      \item \textbf{Top-k Candidates}：[e.g., "Viridis", "Jet", "CoolWarm"] (查库匹配)。
+    \end{itemize}
+\end{itemize}
+
+\subsubsection{光照与着色 (Lighting \& Shading)}
+\begin{itemize}
+  \item \textbf{Lighting Model}：Flat (无光), Local Shading (立体感), Global Illumination (阴影/AO)。
+  \item \textbf{Background Color}：Solid Black/White, Gradient Blue (ParaView style).
+\end{itemize}
+
+\subsection{2. 场景数据与对象 (Scene Objects \& Techniques)}
+
+\subsubsection{A. 表面与几何 (Surface \& Geometry)}
+\textit{特征：具有明确硬表面的实心 3D 物体（区别于云雾状的体渲染）。}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|p{7cm}|l|}
+    \hline
+    \textbf{属性维度} & \textbf{说明 (Description)} & \textbf{提取重点} \\
+    \hline
+    \textbf{Surface Origin} & \textbf{定义：} 这个面是数据生成的，还是原本的几何模型？ & \textbf{分类} \\
+    (表面来源类型) & 1. \textbf{Isosurface (等值面)}：不规则的、有机的形状（如一团扭曲的球），通常表示数据的特定值。 \newline 2. \textbf{Geometry / Boundary (几何边界)}：规则的机械结构（如机翼、发动机、管道壁）或地形表面。 & (Data-Derived / Explicit Geometry) \\
+    \hline
+    \textbf{Coloring Logic} & \textbf{定义：} 表面颜色来源。 & \textbf{分类} \\
+    (着色逻辑) & 1. \textbf{Uniform (单色)}：整个面是一种颜色（常见于 Geometry，如灰色的机翼）。 \newline 2. \textbf{Mapped (映射)}：表面颜色随数值变化（常见于 Isosurface，或涂了压力的机翼）。 & (Uniform / Mapped) \\
+    \hline
+    \textbf{Shading Style} & \textbf{定义：} 表面材质与光照感。 & \textbf{分类} \\
+    (光照材质) & 1. \textbf{Diffuse (哑光)}：像石膏。 \newline 2. \textbf{Specular (高光)}：像塑料或金属，有反光点。 & - \\
+    \hline
+    \textbf{Mesh Overlay} & \textbf{定义：} 表面是否叠加了线框？ & \textbf{二分类} \\
+    (网格显示) & \textbf{作用：} 无论是在等值面上还是几何边界上，都常用于展示网格精度。 & (Yes/No) \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection{B. 体渲染 (Volume Rendering)}
+\textit{特征：云雾状、半透明。}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|p{7cm}|l|}
+    \hline
+    \textbf{属性维度} & \textbf{说明} & \textbf{提取重点} \\
+    \hline
+    \textbf{Transfer Mode} & \textbf{Continuous (连续雾状)} vs \textbf{Contour-like (层状剥离)}。 & 分类 \\
+    \hline
+    \textbf{Shadows} & 是否开启体积阴影 (Volumetric Shadows)？ & On/Off \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection{C. 流线 (Streamlines)}
+\textit{特征：面条、管子或丝带状的连续线条。}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|p{7cm}|l|}
+    \hline
+    \textbf{属性维度} & \textbf{说明} & \textbf{提取重点} \\
+    \hline
+    \textbf{Density} & \textbf{Sparse (稀疏)}：线与线之间空隙大，能数清。 \newline \textbf{Dense (密集)}：密集成块，甚至覆盖了背景。 & \textbf{分级} \\
+    \hline
+    \textbf{Geometry} & \textbf{Wire} (1px细线), \textbf{Tube} (圆管), \textbf{Ribbon} (带状)。 & 分类 \\
+    \hline
+    \textbf{Coloring Logic} & \textbf{Uniform (单色)} vs \textbf{Mapped (映射)}。 & 分类 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection{D. 图符 (Glyphs)}
+\textit{特征：大量重复的小几何体。}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|p{7cm}|l|}
+    \hline
+    \textbf{属性维度} & \textbf{说明} & \textbf{提取重点} \\
+    \hline
+    \textbf{Orientation} & \textbf{Ordered (有序)}：指向一致或平滑变化。 \newline \textbf{Varied (杂乱)}：方向随机或变化剧烈（如湍流）。 & \textbf{定性判断} \\
+    \hline
+    \textbf{Scaling Mode} & \textbf{Uniform (大小一致)} vs \textbf{Scaled (随数值缩放)}。 & 二分类 \\
+    \hline
+    \textbf{Shape} & Arrow, Cone, Sphere, Cube. & 分类 \\
+    \hline
+    \textbf{Coloring Logic} & \textbf{Uniform (单色)} vs \textbf{Mapped (映射)}。 & 分类 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection{E. 线框模式 (Wireframe)}
+\textit{特征：镂空的笼子结构，或纯网格显示。}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|p{7cm}|l|}
+    \hline
+    \textbf{属性维度} & \textbf{说明} & \textbf{提取重点} \\
+    \hline
+    \textbf{Render Style} & \textbf{Pure Wireframe}：完全镂空，能透过缝隙看到后面。 \newline \textbf{Wireframe on Surface}：实心物体表面画线（对应 Isosurface Mesh Overlay）。 & \textbf{分类} \\
+    \hline
+    \textbf{Coloring Logic} & \textbf{Uniform}：线条全是黑色或白色。 \newline \textbf{Mapped}：线条本身带有彩虹色/渐变，代表数值。 & 分类 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection{F. 点云与粒子 (Points \& Particles)}
+\textit{特征：离散的数据点，常用于展示 流体粒子、测量点或分子结构。}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|p{7cm}|l|}
+    \hline
+    \textbf{属性维度} & \textbf{说明 (Description)} & \textbf{提取重点} \\
+    \hline
+    \textbf{Rendering Primitive} & \textbf{定义：} 点的具体绘制图元。 & \textbf{分类} \\
+    (渲染图元) & 1. \textbf{Simple Pixels}：简单的方块像素点（性能高，无立体感）。 \newline 2. \textbf{Spheres (3D Geometry)}：真实的 3D 球体模型，边缘圆滑，有高光。 \newline 3. \textbf{Gaussian Splats}：模糊发光的光球（像萤火虫），常用于 SPH 渲染，中心亮边缘虚。 \newline 4. \textbf{Point Sprites/Billboards}：始终朝向相机的 2D 贴图。 & (Pixel / Sphere / Gaussian) \\
+    \hline
+    \textbf{Coloring Logic} & \textbf{定义：} 点的颜色来源。 & \textbf{分类} \\
+    (着色逻辑) & 1. \textbf{Uniform}：所有点同色（如单纯展示扫描点位置）。 \newline 2. \textbf{Mapped}：颜色代表该点的标量值（如粒子速度、温度）。 & (Uniform / Mapped) \\
+    \hline
+    \textbf{Distribution} & \textbf{定义：} 点的空间分布特征。 & \textbf{定性判断} \\
+    (分布特征) & 1. \textbf{Grid-Aligned}：整齐排列（如网格节点）。 \newline 2. \textbf{Random/Scatter}：无序散布（如流体粒子）。 & - \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection{G. 切片与截面 (Slice \& Cut Planes)}
+\textit{特征：通过平面切割数据体，暴露内部信息的 2D 截面。}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|p{7cm}|l|}
+    \hline
+    \textbf{属性维度} & \textbf{说明 (Description)} & \textbf{提取重点} \\
+    \hline
+    \textbf{Visual Representation} & \textbf{定义：} 截面上的数据是如何画出来的？ & \textbf{分类} \\
+    (表现形式) & 1. \textbf{Filled Surface (填充面)}：完整的彩色切面，像素平滑或可见网格单元。 \newline 2. \textbf{Contour Lines (等值线)}：切面上只有一圈圈的线条，中间是空的或透明的。 \newline 3. \textbf{Crinkle Clip}：沿着网格边缘切割，边缘是锯齿状的（为了保持单元完整性）。 & (Filled / Lines) \\
+    \hline
+    \textbf{Orientation} & \textbf{定义：} 切片在空间中的姿态。 & \textbf{分类} \\
+    (切割方向) & 1. \textbf{Orthogonal (正交)}：严格平行于 XY, YZ, XZ 平面（通常用于医学影像或工程检查）。 \newline 2. \textbf{Oblique (斜切)}：任意角度切入。 \newline 3. \textbf{Multi-slice}：多个平行切片同时显示（层析）。 & - \\
+    \hline
+    \textbf{Coloring Logic} & \textbf{Uniform} (单色切片，极少见) vs \textbf{Mapped} (映射，绝大多数情况)。 & 二分类 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+% --- 第三部分：辅助标注 ---
+\subsection{3. 辅助标注与图例 (Annotations \& Legends)}
+\textit{特征：非数据本身的解释性元素，对于理解图像物理意义至关重要。}
+
+\subsubsection{I. 颜色图例 (Color Bar / Scalar Bar)}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{|l|p{7cm}|l|}
+    \hline
+    \textbf{属性维度} & \textbf{说明 (Description)} & \textbf{提取重点} \\
+    \hline
+    \textbf{Title Detection} & \textbf{定义：} 是否能识别出变量名？ & \textbf{OCR 文本} \\
+    (变量名) & \textit{示例：} "Pressure (Pa)", "Velocity Magnitude", "Temp"。 & (String) \\
+    \hline
+    \textbf{Range Values} & \textbf{定义：} 颜色条两端的极值。 & \textbf{OCR 数值} \\
+    (数值范围) & 提取 Min 和 Max 值，判断数量级。 & (Float pair) \\
+    \hline
+    \textbf{Orientation} & \textbf{Horizontal (水平底置)} vs \textbf{Vertical (垂直侧置)}。 & 分类 \\
+    \hline
+    \textbf{Tick Scale} & \textbf{Linear (线性)} vs \textbf{Logarithmic (对数)} (刻度间距不均匀)。 & 分类 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsubsection{II. 空间参考与文本 (Spatial Ref \& Text)}
+\begin{itemize}
+  \item \textbf{Orientation Marker (方位指示器)}:
+    \begin{itemize}
+      \item \textbf{Type}: \textbf{Triad} (简单的红绿蓝小箭头), \textbf{Cube} (带标记的立方体), \textbf{Compass} (罗盘)。
+      \item \textbf{Position}: 通常在左下角或右上角。
+    \end{itemize}
+
+  \item \textbf{Spatial Grid / Axes Grid (空间网格)}:
+    \begin{itemize}
+      \item \textbf{Bounding Box}: 仅仅是一个长方体框。
+      \item \textbf{Ruler/Ticks}: 框上有刻度数字（坐标值）。
+    \end{itemize}
+
+  \item \textbf{Informative Text (信息文本)}:
+    \begin{itemize}
+      \item \textbf{Time Step}: "Time: 0.005s" (非常重要，用于动态分析)。
+      \item \textbf{Statistics}: "Max: 1024", "Mean: 512" (统计数据)。
+    \end{itemize}
+\end{itemize}
+
+评估方案
+评估指标定义 (Metric Definitions)
+
+\begin{table}[h]
+  \centering
+  \caption{\textbf{评估指标数学定义 (Mathematical Definitions)}}
+  \label{tab:metric_definitions_cn}
+  \begin{tabular}{l l p{8cm}}
+    \toprule
+    \textbf{指标类型} & \textbf{数学符号} & \textbf{定义与公式说明} \\
+    \midrule
+    \textbf{精确匹配} & $S_{acc}$ &
+    针对分类任务（对就是对，错就是错）：
+    $S_{acc}(y, \hat{y}) = \mathbb{I}(y = \hat{y})$。 \\
+
+    \textbf{前 k 项命中} & $S_{top\text{-}k}$ &
+    针对易混淆属性（如颜色表），只要正确答案在前 $k$ 个预测里就算分：
+    $S_{top\text{-}k}(y, \hat{Y}) = \mathbb{I}(y \in \hat{Y}_{top\text{-}k})$。 \\
+
+    \textbf{归一化回归分} & $S_{reg}$ &
+    针对数值（如透明度、范围），基于归一化平均绝对误差 (NMAE)：
+    $S_{reg}(y, \hat{y}) = \max\left(0, 1 - \frac{|y - \hat{y}|}{\max(|y|, \epsilon) + \delta}\right)$。 \\
+
+    \textbf{颜色保真度} & $S_{color}$ &
+    基于人眼感知的 CIEDE2000 色差公式：
+    $S_{color}(C, \hat{C}) = \max\left(0, 1 - \frac{\Delta E_{00}(C, \hat{C})}{\tau_{threshold}}\right)$。 \\
+
+    \textbf{文本相似度} & $S_{text}$ &
+    基于莱文斯坦编辑距离 (OCR 容错)：
+    $S_{text}(T, \hat{T}) = 1 - \frac{\text{Levenshtein}(T, \hat{T})}{\max(\text{len}(T), \text{len}(\hat{T}))}$。 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+加权评估
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{科学可视化提取任务分层评估体系}}
+  \label{tab:eval_framework_cn}
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{l l l l c l}
+      \toprule
+      \textbf{评估层级} & \textbf{属性维度 (Dimension)} & \textbf{数据类型} & \textbf{指标} & \textbf{权重 ($w_i$)} & \textbf{依赖条件 / 屏蔽掩码} \\
+      \midrule
+
+      \multirow{2}{*}{\textbf{根节点分类}}
+      & \textbf{可视化技术类型} & 类别型 & $S_{acc}$ (Top-1) & \textbf{10.0} & \textit{一票否决 (错则总分为0)} \\
+      & 背景风格 & 类别型 & $S_{acc}$ & 2.0 & - \\
+      \midrule
+
+      \multirow{4}{*}{\textbf{全局渲染环境}}
+      & 光照模型 & 类别型 & $S_{acc}$ & 3.0 & - \\
+      & \textbf{全局着色逻辑} & 二分类 & $S_{acc}$ & \textbf{3.0}& - \\
+      & 颜色表类别 (Category) & 类别型 & $S_{acc}$ & 2.0& \textit{需满足：着色逻辑 = 映射} \\
+      & 颜色表名称 (Name) & 集合/文本 & $S_{top\text{-}5}$ & 5.0& \textit{需满足：着色逻辑 = 映射} \\
+      \midrule
+
+      \multirow{6}{*}{\textbf{场景对象数据}}
+      & \textbf{几何形状/类型} & 类别型 & $S_{acc}$ & \textbf{8.0} & \textit{需满足：对应特定大类 (如Glyphs)} \\
+      & 表面材质 (Shading) & 类别型 & $S_{acc}$ & 2.0 & \textit{需满足：基于表面的大类} \\
+      & 网格叠加 (Mesh) & 二分类 & $S_{acc}$ & 2.0 & - \\
+      & 流线分布密度 & 有序分级 & $S_{acc}$ & 4.0 & \textit{需满足：大类 = 流线} \\
+      & 切片方向 & 类别型 & $S_{acc}$ & 4.0 & \textit{需满足：大类 = 切片} \\
+      & 对象固有色 (RGB) & RGB数值 & $S_{color}$ & 2.0 & \textit{需满足：着色逻辑 = 单色} \\
+      \midrule
+
+      \multirow{5}{*}{\textbf{辅助标注信息}}
+      & \textbf{图例是否存在} & 二分类 & $S_{acc}$ & \textbf{5.0} & - \\
+      & 图例变量名 (OCR) & 文本 & $S_{text}$ & 4.0 & \textit{需满足：图例存在 = 是} \\
+      & 图例数值范围 & 数值对 & $S_{reg}$ & 4.0 & \textit{需满足：图例存在 = 是} \\
+      & 空间坐标系类型 & 类别型 & $S_{acc}$ & 2.0 & - \\
+      & 时间步信息 & 文本 & $S_{text}$ & 1.0 & \textit{需满足：检测到时间文本} \\
+
+      \bottomrule
+      \multicolumn{6}{l}{\footnotesize * \textbf{一票否决}: 如果根节点分类错误，该样本总得分为 0，不再计算后续细节。} \\
+      \multicolumn{6}{l}{\footnotesize * \textbf{依赖屏蔽}: 如果真实标签(Ground Truth)不满足依赖条件，该项不计分（Masked）。}
+    \end{tabular}
+  }
+\end{table}
+
+最终得分
+\noindent \textbf{综合得分计算公式：}
+对于给定的样本 $x$，其最终得分 $S_{total}$ 是所有有效属性得分的加权平均值。计算过程受依赖掩码 $M$ 控制：
+
+\begin{equation}
+  S_{total}(x) =
+  \begin{cases}
+    0, & \text{如果 } S_{acc}(\text{可视化类型}) = 0 \quad (\text{触发一票否决}) \\
+    \frac{\sum_{i} w_i \cdot M_i \cdot S_i}{\sum_{i} w_i \cdot M_i}, & \text{其他情况}
+  \end{cases}
+\end{equation}
+
+\noindent 其中 $M_i \in \{0, 1\}$ 代表有效性掩码（例如：当真实数据中没有颜色映射时，颜色表名称这一项的掩码 $M_{name}=0$，即不计入考核）。
+
+v2版本
+
+\section{科学可视化特征提取清单与评估体系}
+
+% ==========================================
+% 第一部分：特征提取详细清单 (Feature Extraction List)
+% ==========================================
+\subsection{1. 全局渲染环境 (Global Environment)}
+\textbf{说明：} 无论图像中是什么对象，这些属性都存在。
+
+\begin{longtable}{|p{3.5cm}|p{8.5cm}|l|}
+  \hline
+  \textbf{属性维度} & \textbf{值域定义 (Value Domain)} & \textbf{类型} \\
+  \hline
+  \textbf{1.1 Background Color} \newline (背景风格) &
+  $\{ \text{Solid Black}, \text{Solid White}, \text{Gradient Blue}, \text{Gray/Other} \}$ &
+  Multi-class \\
+  \hline
+  \textbf{1.2 Lighting Model} \newline (光照模型) &
+  \begin{itemize}
+    \item \textbf{Flat}: 无光照（纯色块）。
+    \item \textbf{Shaded}: 有立体感（高光/阴影）。
+  \end{itemize} & Binary \\
+  \hline
+  \textbf{1.3 Global Coloring} \newline (着色状态) &
+  \begin{itemize}
+    \item \textbf{Mapped}: 有颜色映射（彩虹色/渐变）。
+    \item \textbf{Uniform}: 纯单色。
+  \end{itemize} & Binary \\
+  \hline
+  \textbf{1.4 Colormap Class} \newline (色表类别) &
+  \textit{(仅当 Mapped 时)} $\{ \text{Rainbow}, \text{Viridis-like}, \text{Diverging}, \text{Grayscale} \}$ & Multi-class \\
+  \hline
+  \textbf{1.5 Colormap Name} \newline (色表名称 Top-k) &
+  \textit{(仅当 Mapped 时)} 候选库: $\{ \text{"Jet"}, \text{"CoolWarm"}, \text{"Magma"}, \dots \}$ & Retrieval \\
+  \hline
+\end{longtable}
+
+\subsection{2. 场景对象技术 (Scene Objects)}
+\textbf{根分类说明：} 首先进行多标签分类 (Multi-label)，确定包含哪些对象。\textbf{下表中的属性仅在检测到对应对象时提取。}
+
+% --- Surface ---
+\subsubsection*{A. 表面与几何 (Surface / Isosurface)}
+\begin{longtable}{|p{3.5cm}|p{8.5cm}|l|}
+  \hline
+  \textbf{Surface Origin} & $\{ \text{Isosurface (Data-derived)}, \text{Geometry (Explicit)} \}$ & Binary \\
+  \hline
+  \textbf{Shading Material} & $\{ \text{Diffuse (Matte)}, \text{Specular (Shiny)} \}$ & Binary \\
+  \hline
+  \textbf{Mesh Overlay} & $\{ \text{Yes (With Wireframe)}, \text{No} \}$ & Binary \\
+  \hline
+  \textbf{Coloring Logic} & $\{ \text{Uniform (Solid)}, \text{Mapped (Scalar)} \}$ & Binary \\
+  \hline
+\end{longtable}
+
+% --- Volume ---
+\subsubsection*{B. 体渲染 (Volume)}
+\begin{longtable}{|p{3.5cm}|p{8.5cm}|l|}
+  \hline
+  \textbf{Transfer Mode} & $\{ \text{Continuous (Foggy)}, \text{Contour-like (Layers)} \}$ & Binary \\
+  \hline
+  \textbf{Shadows} & $\{ \text{On (Volumetric Shadows)}, \text{Off} \}$ & Binary \\
+  \hline
+  \textbf{Smoothness} & $\{ \text{Voxelized (Blocky)}, \text{Smooth (Linear)} \}$ & Binary \\
+  \hline
+\end{longtable}
+
+% --- Streamlines (重点检查) ---
+\subsubsection*{C. 流线 (Streamlines)}
+\begin{longtable}{|p{3.5cm}|p{8.5cm}|l|}
+  \hline
+  \textbf{Visual Density} &
+  \begin{itemize}
+    \item \textbf{Sparse}: 稀疏，线条可数。
+    \item \textbf{Dense}: 稠密，成块或覆盖背景。
+  \end{itemize} & Ordinal \\
+  \hline
+  \textbf{Geometry Style} &
+  $\{ \text{Wire (1px Line)}, \text{Tube (3D Cylinder)}, \text{Ribbon (Flat)} \}$ & Multi-class \\
+  \hline
+  \textbf{Coloring Logic} & $\{ \text{Uniform (Solid)}, \text{Mapped (Scalar)} \}$ & Binary \\
+  \hline
+\end{longtable}
+
+% --- Glyphs ---
+\subsubsection*{D. 图符 (Glyphs)}
+\begin{longtable}{|p{3.5cm}|p{8.5cm}|l|}
+  \hline
+  \textbf{Shape Type} & $\{ \text{Arrow}, \text{Cone}, \text{Sphere}, \text{Cube/Other} \}$ & Multi-class \\
+  \hline
+  \textbf{Scaling Mode} &
+  \begin{itemize}
+    \item \textbf{Uniform}: 所有符号大小一致。
+    \item \textbf{Scaled}: 大小随数值变化。
+  \end{itemize} & Binary \\
+  \hline
+  \textbf{Orientation} &
+  \begin{itemize}
+    \item \textbf{Ordered}: 方向一致或平滑流场。
+    \item \textbf{Varied}: 方向随机或剧烈湍流。
+  \end{itemize} & Binary \\
+  \hline
+  \textbf{Coloring Logic} & $\{ \text{Uniform}, \text{Mapped} \}$ & Binary \\
+  \hline
+\end{longtable}
+
+% --- Wireframe ---
+\subsubsection*{E. 线框 (Wireframe)}
+\begin{longtable}{|p{3.5cm}|p{8.5cm}|l|}
+  \hline
+  \textbf{Render Style} &
+  \begin{itemize}
+    \item \textbf{Pure Wireframe}: 镂空透视。
+    \item \textbf{On Surface}: 叠加在实心面上。
+  \end{itemize} & Binary \\
+  \hline
+  \textbf{Line Coloring} & $\{ \text{Uniform (Black/White)}, \text{Mapped (Data Color)} \}$ & Binary \\
+  \hline
+\end{longtable}
+
+% --- Slice ---
+\subsubsection*{F. 切片 (Slice)}
+\begin{longtable}{|p{3.5cm}|p{8.5cm}|l|}
+  \hline
+  \textbf{Representation} & $\{ \text{Filled Surface}, \text{Contour Lines}, \text{Crinkle Clip} \}$ & Multi-class \\
+  \hline
+  \textbf{Orientation} & $\{ \text{Orthogonal (XYZ Plane)}, \text{Oblique/Multi-slice} \}$ & Binary \\
+  \hline
+  \textbf{Interpolation} & $\{ \text{Blocky (Cell Data)}, \text{Smooth (Point Data)} \}$ & Binary \\
+  \hline
+\end{longtable}
+
+\subsection{3. 辅助标注 (Annotations)}
+\begin{longtable}{|p{3.5cm}|p{8.5cm}|l|}
+  \hline
+  \textbf{Legend Detect} & $\{ \text{Present}, \text{Absent} \}$ & Binary \\
+  \hline
+  \textbf{Legend Name} & OCR 文本 (String) & Text \\
+  \hline
+  \textbf{Legend Range} & 数值对 (Float Pair) & Regression \\
+  \hline
+  \textbf{Axes Type} & $\{ \text{Box}, \text{Triad}, \text{None} \}$ & Multi-class \\
+  \hline
+\end{longtable}
+
+% ==========================================
+% 第二部分：完全映射评估体系 (Full Evaluation Framework)
+% ==========================================
+\subsection{4. 评估方案}
+
+\subsubsection{评估指标定义}
+\begin{itemize}
+  \item $S_{acc}$: 精确匹配 (Accuracy)。
+  \item $S_{top\text{-}k}$: 前 k 项命中 (Top-k Recall)。
+  \item $S_{reg}$: 数值回归得分 ($1 - \text{NMAE}$)。
+  \item $S_{text}$: 文本相似度 ($1 - \text{Edit Distance Ratio}$)。
+  \item $S_{color}$: 颜色感知相似度 (CIEDE2000)。
+\end{itemize}
+
+\subsubsection{全维度加权评估表}
+\textbf{注意：} 下表每一行都严格对应上面的特征清单。若“依赖条件”未满足，该项权重不计入分母。
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{详细评估指标映射表}}
+  \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|l|l|c|l|}
+      \hline
+      \textbf{一级分类} & \textbf{具体属性 (Attribute)} & \textbf{指标} & \textbf{权重} & \textbf{依赖条件 (Mask)} \\
+      \hline
+      \hline
+      \textbf{1. 根分类} & \textbf{Vis Technique Label} & $S_{acc}$ & \textbf{10.0} & \textbf{一票否决项} \\
+      \hline
+      \hline
+
+      % Global
+      \multirow{5}{*}{\textbf{2. 全局环境}}
+      & Background Color & $S_{acc}$ & 2.0 & - \\
+      & Lighting Model & $S_{acc}$ & 3.0 & - \\
+      & Coloring State (Map/Uni) & $S_{acc}$ & 3.0 & - \\
+      & Colormap Category & $S_{acc}$ & 2.0 & \textit{Coloring = Mapped} \\
+      & Colormap Name & $S_{top\text{-}5}$ & 5.0 & \textit{Coloring = Mapped} \\
+      \hline
+      \hline
+
+      % Surface
+      \multirow{4}{*}{\textbf{3. Surface}}
+      & Surface Origin & $S_{acc}$ & 3.0 & \textit{Has Surface} \\
+      & Shading Material & $S_{acc}$ & 2.0 & \textit{Has Surface} \\
+      & Mesh Overlay & $S_{acc}$ & 2.0 & \textit{Has Surface} \\
+      & Surface Coloring Logic & $S_{acc}$ & 2.0 & \textit{Has Surface} \\
+      \hline
+      \hline
+
+      % Volume
+      \multirow{3}{*}{\textbf{4. Volume}}
+      & Transfer Mode & $S_{acc}$ & 3.0 & \textit{Has Volume} \\
+      & Volume Shadows & $S_{acc}$ & 2.0 & \textit{Has Volume} \\
+      & Volume Smoothness & $S_{acc}$ & 2.0 & \textit{Has Volume} \\
+      \hline
+      \hline
+
+      % Streamlines (这里是你特别强调不能漏的)
+      \multirow{3}{*}{\textbf{5. Streamlines}}
+      & \textbf{Streamline Density} & $S_{acc}$ & \textbf{4.0} & \textit{Has Streamlines} \\
+      & \textbf{Streamline Geometry} & $S_{acc}$ & \textbf{3.0} & \textit{Has Streamlines} \\
+      & \textbf{Streamline Coloring} & $S_{acc}$ & 2.0 & \textit{Has Streamlines} \\
+      \hline
+      \hline
+
+      % Glyphs (这里包含了前面列表的所有项)
+      \multirow{4}{*}{\textbf{6. Glyphs}}
+      & \textbf{Glyph Shape Type} & $S_{acc}$ & \textbf{4.0} & \textit{Has Glyphs} \\
+      & \textbf{Glyph Scaling Mode} & $S_{acc}$ & 3.0 & \textit{Has Glyphs} \\
+      & \textbf{Glyph Orientation} & $S_{acc}$ & 2.0 & \textit{Has Glyphs} \\
+      & \textbf{Glyph Coloring} & $S_{acc}$ & 2.0 & \textit{Has Glyphs} \\
+      \hline
+      \hline
+
+      % Wireframe (前面补充的项)
+      \multirow{2}{*}{\textbf{7. Wireframe}}
+      & Wireframe Render Style & $S_{acc}$ & 3.0 & \textit{Has Wireframe} \\
+      & Wireframe Coloring & $S_{acc}$ & 2.0 & \textit{Has Wireframe} \\
+      \hline
+      \hline
+
+      % Slice (包含前面补充的插值)
+      \multirow{3}{*}{\textbf{8. Slice}}
+      & Slice Representation & $S_{acc}$ & 3.0 & \textit{Has Slice} \\
+      & Slice Orientation & $S_{acc}$ & 2.0 & \textit{Has Slice} \\
+      & Slice Interpolation & $S_{acc}$ & 3.0 & \textit{Has Slice} \\
+      \hline
+      \hline
+
+      % Annotations
+      \multirow{4}{*}{\textbf{9. 辅助标注}}
+      & Legend Existence & $S_{acc}$ & 5.0 & - \\
+      & Legend Var Name & $S_{text}$ & 4.0 & \textit{Legend = Present} \\
+      & Legend Value Range & $S_{reg}$ & 4.0 & \textit{Legend = Present} \\
+      & Axes Type & $S_{acc}$ & 2.0 & - \\
+      \hline
+    \end{tabular}
+  }
+\end{table}
+
+\section{基于大模型的传输函数提取：}
+
+方案一（参考\textbf{IntuiTF} 让大模型去迭代调整  ） 先生成大致的参数，然后让视觉模型去迭代的调整，直到和gt的风格一致，这个时候的参数就是目标参数
+\textbf{输入}：当前场景3D 数据 （或者临时3D数据）+ 一张参考风格图（Target Image）。
+\textbf{编码}：将 风格编码为一组参数。
+\textbf{优化循环}：
+\textbf{生成 }：通过算法生成一组 TF 参数 。
+\textbf{渲染}：用这组参数渲染 3D 数据。
+\textbf{评估 (Evaluator)}：利用 MLLM 对比“渲染图”和“参考图” 。
+\textbf{迭代}：根据评分保留好的参数，淘汰差的，直到生成的图和参考图风格一致 。
+
+方案二 （方案一的升级版）微调模型。让MLLM理解科学可视化特征和语义，首先使用cv技术解耦图像中的可视化特征，然后用推理的形式，让模型理解不同特征和数值的对应关系。MLLM就可以作为一个生成的指导，刚开始MLLM根据图像给出3-5组初始参数，然后并行优化找到最合适的参数。
+
+\end{document}

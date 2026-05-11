@@ -1,0 +1,6 @@
+openai>=1.0.0
+python-dotenv>=1.0.0
+pillow>=10.0.0
+
+# Optional OCR backend for ocr_regions.
+pytesseract>=0.3.10

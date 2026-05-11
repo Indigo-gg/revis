@@ -1,0 +1,316 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "SciVis Feature Ground Truth v5",
+    "description": "科学可视化特征提取评估 Ground Truth 格式",
+    "type": "object",
+    "required": [
+        "scene_id",
+        "technique",
+        "global_env",
+        "object_attrs"
+    ],
+    "properties": {
+        "scene_id": {
+            "type": "string",
+            "description": "唯一场景标识符，格式: {technique}_{序号}"
+        },
+        "technique": {
+            "type": "string",
+            "enum": [
+                "surface",
+                "volume",
+                "streamlines",
+                "glyphs",
+                "wireframe",
+                "2d"
+            ],
+            "description": "根分类：可视化技术类型 (一票否决项)"
+        },
+        "global_env": {
+            "type": "object",
+            "description": "全局渲染环境",
+            "required": [
+                "background_color",
+                "lighting_model",
+                "coloring_state"
+            ],
+            "properties": {
+                "background_color": {
+                    "type": "string",
+                    "pattern": "^#[0-9A-Fa-f]{6}$",
+                    "description": "HEX 颜色值，如 #000000, #FFFFFF"
+                },
+                "lighting_model": {
+                    "type": "string",
+                    "enum": [
+                        "flat",
+                        "shaded"
+                    ],
+                    "description": "flat=无光照, shaded=有立体感"
+                },
+                "coloring_state": {
+                    "type": "string",
+                    "enum": [
+                        "mapped",
+                        "uniform"
+                    ],
+                    "description": "mapped=颜色映射, uniform=单色"
+                },
+                "colormap_category": {
+                    "type": "string",
+                    "enum": [
+                        "rainbow",
+                        "viridis_like",
+                        "diverging",
+                        "grayscale"
+                    ],
+                    "description": "色表类别 (仅当 coloring_state=mapped 时有效)"
+                },
+                "colormap_name": {
+                    "type": "string",
+                    "description": "色表名称 (仅当 coloring_state=mapped 时有效)"
+                }
+            }
+        },
+        "object_attrs": {
+            "type": "object",
+            "description": "根据 technique 类型包含不同的属性集"
+        },
+        "annotations": {
+            "type": "object",
+            "description": "辅助标注信息",
+            "properties": {
+                "legend_exists": {
+                    "type": "boolean",
+                    "description": "是否存在颜色图例"
+                },
+                "legend_var_name": {
+                    "type": "string",
+                    "description": "图例变量名 (仅当 legend_exists=true)"
+                },
+                "legend_range": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "description": "图例数值范围 [min, max]"
+                },
+                "axes_type": {
+                    "type": "string",
+                    "enum": [
+                        "box",
+                        "triad",
+                        "none"
+                    ],
+                    "description": "空间坐标系类型"
+                }
+            }
+        },
+        "vtk_params": {
+            "type": "object",
+            "description": "实际 VTK 渲染参数 (用于调试和复现)"
+        },
+        "camera": {
+            "type": "object",
+            "properties": {
+                "position": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "focal_point": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                },
+                "view_up": {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                }
+            }
+        }
+    },
+    "$defs": {
+        "surface_attrs": {
+            "type": "object",
+            "properties": {
+                "surface_origin": {
+                    "type": "string",
+                    "enum": [
+                        "isosurface",
+                        "geometry"
+                    ],
+                    "description": "isosurface=等值面(Mapped), geometry=表面展示(Uniform)"
+                },
+                "shading_material": {
+                    "type": "string",
+                    "enum": [
+                        "diffuse",
+                        "specular"
+                    ],
+                    "description": "diffuse=哑光, specular=高光"
+                },
+                "mesh_overlay": {
+                    "type": "boolean",
+                    "description": "是否叠加网格线"
+                },
+                "coloring_logic": {
+                    "type": "string",
+                    "enum": [
+                        "uniform",
+                        "mapped"
+                    ],
+                    "description": "由 surface_origin 决定"
+                }
+            }
+        },
+        "volume_attrs": {
+            "type": "object",
+            "properties": {
+                "transfer_mode": {
+                    "type": "string",
+                    "enum": [
+                        "continuous",
+                        "contour_like"
+                    ],
+                    "description": "continuous=连续雾状, contour_like=层状"
+                },
+                "shadows": {
+                    "type": "boolean",
+                    "description": "是否开启体积阴影"
+                },
+                "smoothness": {
+                    "type": "string",
+                    "enum": [
+                        "voxelized",
+                        "smooth"
+                    ],
+                    "description": "voxelized=体素化, smooth=平滑"
+                }
+            }
+        },
+        "streamlines_attrs": {
+            "type": "object",
+            "properties": {
+                "visual_density": {
+                    "type": "string",
+                    "enum": [
+                        "sparse",
+                        "dense"
+                    ],
+                    "description": "sparse=稀疏, dense=密集"
+                },
+                "geometry_style": {
+                    "type": "string",
+                    "enum": [
+                        "wire",
+                        "tube",
+                        "ribbon"
+                    ],
+                    "description": "wire=细线, tube=圆管, ribbon=带状"
+                },
+                "coloring_logic": {
+                    "type": "string",
+                    "enum": [
+                        "uniform",
+                        "mapped"
+                    ]
+                }
+            }
+        },
+        "glyphs_attrs": {
+            "type": "object",
+            "properties": {
+                "shape_type": {
+                    "type": "string",
+                    "enum": [
+                        "arrow",
+                        "cone",
+                        "sphere",
+                        "cube"
+                    ],
+                    "description": "符号形状"
+                },
+                "scaling_mode": {
+                    "type": "string",
+                    "enum": [
+                        "uniform",
+                        "scaled"
+                    ],
+                    "description": "uniform=大小一致, scaled=随数值缩放"
+                },
+                "orientation": {
+                    "type": "string",
+                    "enum": [
+                        "ordered",
+                        "varied"
+                    ],
+                    "description": "ordered=有序, varied=杂乱"
+                },
+                "coloring_logic": {
+                    "type": "string",
+                    "enum": [
+                        "uniform",
+                        "mapped"
+                    ]
+                }
+            }
+        },
+        "wireframe_attrs": {
+            "type": "object",
+            "properties": {
+                "render_style": {
+                    "type": "string",
+                    "enum": [
+                        "pure_wireframe",
+                        "on_surface"
+                    ],
+                    "description": "pure_wireframe=镂空, on_surface=叠加在表面"
+                },
+                "line_coloring": {
+                    "type": "string",
+                    "enum": [
+                        "uniform",
+                        "mapped"
+                    ]
+                }
+            }
+        },
+        "2d_attrs": {
+            "type": "object",
+            "properties": {
+                "representation": {
+                    "type": "string",
+                    "enum": [
+                        "filled",
+                        "contour_lines",
+                        "crinkle"
+                    ],
+                    "description": "filled=填充面, contour_lines=等值线, crinkle=锯齿边缘"
+                },
+                "orientation": {
+                    "type": "string",
+                    "enum": [
+                        "orthogonal",
+                        "oblique"
+                    ],
+                    "description": "orthogonal=正交, oblique=斜切"
+                },
+                "interpolation": {
+                    "type": "string",
+                    "enum": [
+                        "blocky",
+                        "smooth"
+                    ],
+                    "description": "blocky=体素化(Cell), smooth=平滑(Point)"
+                }
+            }
+        }
+    }
+}

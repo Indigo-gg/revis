@@ -1,0 +1,37 @@
+{
+  "scene_id": "streamlines_001",
+  "technique": "streamlines",
+  "dataset": {
+    "data_type": "vti",
+    "scalar_name": "Velocity",
+    "scalar_range": [0.0, 59.63031408715793],
+    "vector_field": true
+  },
+  "global_env": {
+    "background_color": "#000000",
+    "lighting_model": "phong",
+    "coloring_state": "mapped",
+    "colormap": {
+      "category": "rainbow",
+      "name": "Turbo",
+      "name_candidates": ["Turbo", "Jet", "Rainbow"]
+    }
+  },
+  "object_attrs": {
+    "visual_density": "sparse",
+    "geometry_style": "tube",
+    "coloring_logic": "mapped",
+    "seed_strategy": "sphere"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "camera": {
+    "position": [249.57658997923136, 249.2664890885353, 1409.7089875620359],
+    "focal_point": [249.57658997923136, 249.2664890885353, 38.19201350212097],
+    "view_up": [0.0, 1.0, 0.0],
+    "view_angle": 30.0,
+    "confidence": 0.9
+  }
+}

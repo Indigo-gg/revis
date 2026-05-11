@@ -1,0 +1,39 @@
+{
+  "scene_id": "volume_001",
+  "technique": "volume",
+  "dataset": {
+    "data_type": "vti",
+    "scalar_name": "velocity_magnitude",
+    "scalar_range": [0.0, 0.9775438999222646],
+    "vector_field": true
+  },
+  "global_env": {
+    "background_color": "#000000",
+    "lighting_model": "phong",
+    "coloring_state": "mapped",
+    "colormap": {
+      "category": "viridis_like",
+      "name": "Viridis",
+      "name_candidates": ["Viridis", "Plasma", "Inferno"]
+    }
+  },
+  "object_attrs": {
+    "transfer_mode": "continuous",
+    "shadows": true,
+    "smoothness": "smooth",
+    "blend_mode": "composite",
+    "shade_enabled": true,
+    "opacity_preset": "ramp"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "camera": {
+    "position": [374.500001, 124.500001, 711.3350789406247],
+    "focal_point": [374.500001, 124.500001, 24.5],
+    "view_up": [0.0, 1.0, 0.0],
+    "view_angle": 30.0,
+    "confidence": 0.9
+  }
+}

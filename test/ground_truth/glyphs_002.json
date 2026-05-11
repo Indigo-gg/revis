@@ -1,0 +1,43 @@
+{
+  "scene_id": "glyphs_002",
+  "technique": "glyphs",
+  "global_env": {
+    "background_color": "#000000",
+    "lighting_model": "flat",
+    "coloring_state": "uniform"
+  },
+  "object_attrs": {
+    "shape_type": "arrow",
+    "scaling_mode": "uniform",
+    "orientation": "ordered",
+    "coloring_logic": "uniform"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "scalar_range": [
+      20141.912109375,
+      278099.09375
+    ],
+    "mask_ratio": 100
+  },
+  "camera": {
+    "position": [
+      0.20852262526750565,
+      -0.0008474849164485931,
+      0.40947135162930887
+    ],
+    "focal_point": [
+      0.20852262526750565,
+      -0.0008474849164485931,
+      0.03240000456571579
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

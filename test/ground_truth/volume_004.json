@@ -1,0 +1,43 @@
+{
+  "scene_id": "volume_004",
+  "technique": "volume",
+  "global_env": {
+    "background_color": "#2A2A3A",
+    "lighting_model": "shaded",
+    "coloring_state": "mapped",
+    "colormap_category": "viridis_like",
+    "colormap_name": "Plasma"
+  },
+  "object_attrs": {
+    "transfer_mode": "contour_like",
+    "shadows": true,
+    "smoothness": "smooth"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "scalar_range": [
+      0.0,
+      0.9775438999222646
+    ]
+  },
+  "camera": {
+    "position": [
+      374.500001,
+      124.500001,
+      711.3350789406247
+    ],
+    "focal_point": [
+      374.500001,
+      124.500001,
+      24.5
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

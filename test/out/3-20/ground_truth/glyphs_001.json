@@ -1,0 +1,45 @@
+{
+  "scene_id": "glyphs_001",
+  "technique": "glyphs",
+  "global_env": {
+    "background_color": "#1A1A2E",
+    "lighting_model": "shaded",
+    "coloring_state": "mapped",
+    "colormap_category": "rainbow",
+    "colormap_name": "Turbo"
+  },
+  "object_attrs": {
+    "shape_type": "arrow",
+    "scaling_mode": "scaled",
+    "orientation": "ordered",
+    "coloring_logic": "mapped"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "scalar_range": [
+      20141.912109375,
+      278099.09375
+    ],
+    "mask_ratio": 100
+  },
+  "camera": {
+    "position": [
+      0.20852262526750565,
+      -0.0008474849164485931,
+      0.40947135162930887
+    ],
+    "focal_point": [
+      0.20852262526750565,
+      -0.0008474849164485931,
+      0.03240000456571579
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

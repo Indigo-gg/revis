@@ -1,0 +1,43 @@
+{
+  "scene_id": "wireframe_001",
+  "technique": "wireframe",
+  "global_env": {
+    "background_color": "#1A1A2E",
+    "lighting_model": "flat",
+    "coloring_state": "mapped",
+    "colormap_category": "rainbow",
+    "colormap_name": "Turbo"
+  },
+  "object_attrs": {
+    "render_style": "pure_wireframe",
+    "line_coloring": "mapped"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "scalar_range": [
+      16536.193359375,
+      209925.21875
+    ],
+    "scalar_field": "Pressure"
+  },
+  "camera": {
+    "position": [
+      0.13197945596029487,
+      0.21253957108904997,
+      -0.05826989052196188
+    ],
+    "focal_point": [
+      0.016599426977336407,
+      0.14042705297470093,
+      -0.20249492675065994
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

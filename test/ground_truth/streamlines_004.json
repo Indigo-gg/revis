@@ -1,0 +1,49 @@
+{
+  "scene_id": "streamlines_004",
+  "technique": "streamlines",
+  "global_env": {
+    "background_color": "#2A2A3A",
+    "lighting_model": "shaded",
+    "coloring_state": "mapped",
+    "colormap_category": "viridis_like",
+    "colormap_name": "Plasma"
+  },
+  "object_attrs": {
+    "visual_density": "dense",
+    "geometry_style": "tube",
+    "coloring_logic": "mapped"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "num_seeds": 800,
+    "geometry_preset": {
+      "use_tube": true,
+      "use_ribbon": false,
+      "tube_radius": 0.5
+    },
+    "velocity_range": [
+      0.0,
+      59.63031408715793
+    ]
+  },
+  "camera": {
+    "position": [
+      249.58960231393576,
+      249.2505734860897,
+      1410.5595368656557
+    ],
+    "focal_point": [
+      249.58960231393576,
+      249.2505734860897,
+      38.83796966075897
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

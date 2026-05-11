@@ -1,0 +1,6 @@
+{
+  "name": "isosurface",
+  "description": "Simple VTK.js isosurface starter",
+  "applicable_data_types": ["vtp", "vtk", "vti"],
+  "applicable_vis_types": ["isosurface", "contour", "等值面"]
+}

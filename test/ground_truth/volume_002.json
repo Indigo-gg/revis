@@ -1,0 +1,43 @@
+{
+  "scene_id": "volume_002",
+  "technique": "volume",
+  "global_env": {
+    "background_color": "#1A1A2E",
+    "lighting_model": "flat",
+    "coloring_state": "mapped",
+    "colormap_category": "rainbow",
+    "colormap_name": "Turbo"
+  },
+  "object_attrs": {
+    "transfer_mode": "contour_like",
+    "shadows": false,
+    "smoothness": "voxelized"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "scalar_range": [
+      0.0,
+      0.9775438999222646
+    ]
+  },
+  "camera": {
+    "position": [
+      374.500001,
+      124.500001,
+      711.3350789406247
+    ],
+    "focal_point": [
+      374.500001,
+      124.500001,
+      24.5
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

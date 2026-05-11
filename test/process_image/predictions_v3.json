@@ -1,0 +1,254 @@
+[
+  {
+    "scene_id": "glyphs_001",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Rainbow Uniform"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "glyphs_002",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Yellow - Gray - Blue"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "glyphs_003",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Turbo"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "glyphs_004",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Turbo"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "glyphs_005",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Yellow - Gray - Blue"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "points_001",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Yellow - Gray - Blue"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "points_003",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Yellow - Gray - Blue"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "points_004",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Yellow - Gray - Blue"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "points_005",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Yellow - Gray - Blue"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "slice_002",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "slice_003",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Black, Blue and White"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "slice_004",
+    "technique": "slice",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "slice_005",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Turbo"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "streamlines_002",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "X Ray"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "streamlines_004",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "X Ray"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "surface_001",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "surface_002",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "X Ray"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "surface_003",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "surface_004",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "X Ray"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "surface_005",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "X Ray"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "volume_001",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "volume_002",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Blue - Green - Orange"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "volume_003",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Cool to Warm"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "volume_004",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Blue - Green - Orange"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "volume_005",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "wireframe_001",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "wireframe_004",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  },
+  {
+    "scene_id": "wireframe_005",
+    "technique": "volume",
+    "global_env": {
+      "colormap_name": "Viridis (matplotlib)"
+    },
+    "object_attrs": {},
+    "annotations": {}
+  }
+]

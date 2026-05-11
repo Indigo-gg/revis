@@ -1,0 +1,43 @@
+{
+  "scene_id": "wireframe_002",
+  "technique": "wireframe",
+  "global_env": {
+    "background_color": "#000000",
+    "lighting_model": "shaded",
+    "coloring_state": "mapped",
+    "colormap_category": "viridis_like",
+    "colormap_name": "Viridis"
+  },
+  "object_attrs": {
+    "render_style": "on_surface",
+    "line_coloring": "mapped"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "scalar_range": [
+      16536.193359375,
+      209925.21875
+    ],
+    "scalar_field": "Pressure"
+  },
+  "camera": {
+    "position": [
+      0.13197945596029487,
+      0.21253957108904997,
+      -0.05826989052196188
+    ],
+    "focal_point": [
+      0.016599426977336407,
+      0.14042705297470093,
+      -0.20249492675065994
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "volume_rendering",
+  "description": "Simple VTK.js volume rendering starter",
+  "applicable_data_types": ["vti", "vtk"],
+  "applicable_vis_types": ["volume_rendering", "volume", "体渲染"]
+}

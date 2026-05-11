@@ -1,0 +1,41 @@
+{
+  "scene_id": "points_003",
+  "technique": "points",
+  "global_env": {
+    "background_color": "#FFFFFF",
+    "lighting_model": "shaded",
+    "coloring_state": "uniform"
+  },
+  "object_attrs": {
+    "rendering_primitive": "gaussian",
+    "coloring_logic": "uniform",
+    "distribution": "random",
+    "point_size": 1.5
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "scalar_range": null,
+    "scalar_field": null,
+    "num_points": 1000
+  },
+  "camera": {
+    "position": [
+      83.51695042619458,
+      32.75847521309729,
+      65.51695042619458
+    ],
+    "focal_point": [
+      18.0,
+      0.0,
+      0.0
+    ],
+    "view_up": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  }
+}

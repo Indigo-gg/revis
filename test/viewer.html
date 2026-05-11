@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多模态评估结果可视化 | MLLM Eval Viewer</title>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --sidebar-bg: rgba(30, 41, 59, 0.7);
+            --content-bg: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.5);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-image: radial-gradient(circle at top right, #1e293b, #0f172a);
+        }
+
+        /* file upload overlay */
+        #upload-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.4s ease;
+        }
+
+        .upload-card {
+            background: var(--sidebar-bg);
+            padding: 3rem 2.5rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--glass-shadow);
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .upload-card h2 {
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-size: 1.5rem;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .upload-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-btn {
+            background: var(--accent);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .file-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        /* layout */
+        .sidebar {
+            width: 320px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255,255,255,0.02);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: rgba(0,0,0,0.2);
+            padding: 0.6rem;
+            border-radius: 0.4rem;
+        }
+
+        .scene-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.8rem;
+        }
+
+        .scene-item {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .scene-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .scene-item.active {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.1);
+        }
+
+        .scene-name {
+            font-weight: 500;
+            color: #f1f5f9;
+            font-size: 0.95rem;
+            word-break: break-all;
+        }
+
+        .scene-acc {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            background: rgba(255,255,255,0.1);
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .scene-acc.high { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .scene-acc.mid { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .scene-acc.low { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: var(--content-bg);
+            position: relative;
+        }
+
+        .scene-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scene-header h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* Info Grid for MLLM Data */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-panel h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.8rem;
+        }
+
+        .mllm-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border);
+            background: #000;
+            object-fit: contain;
+            max-height: 350px;
+        }
+
+        .reasoning-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #e2e8f0;
+            background: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            max-height: 250px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .kv-row {
+            display: flex;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .kv-key {
+            color: var(--text-muted);
+            width: 120px;
+            flex-shrink: 0;
+        }
+
+        .kv-val {
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--panel-bg);
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.03);
+            font-weight: 500;
+            color: #cbd5e1;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr {
+            transition: background 0.2s;
+        }
+        
+        tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .val-box {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.3rem;
+            background: rgba(0, 0, 0, 0.3);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85em;
+            border: 1px solid rgba(255,255,255,0.05);
+            max-width: 300px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .status-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .correct .status-icon { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .incorrect .status-icon { background: rgba(239, 68, 68, 0.2); color: var(--error); box-shadow: 0 0 10px rgba(239, 68, 68, 0.2); }
+        .skipped .status-icon { background: rgba(255, 255, 255, 0.1); color: var(--text-muted); }
+
+        .correct-row { border-left: 3px solid var(--success); }
+        .incorrect-row { border-left: 3px solid var(--error); background: linear-gradient(90deg, rgba(239, 68, 68, 0.08) 0%, transparent 100%); }
+        .skipped-row { border-left: 3px solid transparent; opacity: 0.6; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+            70% { box-shadow: 0 0 0 12px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+        
+        .empty-image-ph {
+            width: 100%; height: 200px;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.2);
+            color: var(--text-muted);
+            border-radius: 0.5rem; border: 1px dashed var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="upload-overlay">
+        <div class="upload-card">
+            <h2>配置目录与数据加载</h2>
+            <p>为了支持图片与场景 <code>scene.json</code> 的深度解析，<br>请点击下方按钮并选择 <strong>整个测试结果文件夹</strong> <br>(例如 <code>test_3-18-r</code>)</p>
+            <label class="file-btn pulse">
+                📁 选择结果文件夹目录 (Directory)
+                <!-- 关键: webkitdirectory 允许用户选择文件夹，加载里面所有的图片和json -->
+                <input type="file" id="dir-input" webkitdirectory directory multiple>
+            </label>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="sidebar-header" style="cursor: pointer; transition: background 0.2s;" onclick="showOverview()" onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
+            <h1 title="点击返回总览">🏠 综合报告总览 (Overview)</h1>
+            <div class="summary-stats">
+                <span id="global-acc">总体准确率: --</span>
+                <span id="global-scenes">场景个数: --</span>
+            </div>
+        </div>
+        <div class="scene-list" id="scene-list">
+            <!-- Items injected by JS -->
+        </div>
+    </div>
+
+    <div class="main-content" id="main-scroll">
+        <div id="empty-state" style="display:flex; height:100%; align-items:center; justify-content:center; color: var(--text-muted); font-size: 1.1rem;">
+            ← 请导入测试结果目录
+        </div>
+
+        <div id="overview-view" style="display: none;">
+            <div class="scene-header">
+                <h2>📊 评估数据总览 (Global Overview)</h2>
+            </div>
+            <div class="info-grid">
+                <div class="info-panel">
+                    <h3>📈 场景准确率分布 (Scene Accuracy)</h3>
+                    <div id="acc-distribution" style="display: flex; flex-direction: column; gap: 1.2rem; margin-top: 1rem;"></div>
+                </div>
+                <div class="info-panel">
+                    <h3>🗂️ 各项技术准确率 (By Technique)</h3>
+                    <div id="tech-distribution" style="display: flex; flex-direction: column; gap: 1.2rem; margin-top: 1rem;"></div>
+                </div>
+            </div>
+            <div class="info-grid">
+                <div class="info-panel" style="grid-column: span 2;">
+                    <h3>🎯 各维度属性准确率 (By Dimension)</h3>
+                    <div id="dim-distribution" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1rem;"></div>
+                </div>
+            </div>
+            <div style="height: 50px;"></div>
+        </div>
+
+        <div id="detail-view" style="display: none;">
+            <div class="scene-header">
+                <h2 id="detail-title">Scene Name</h2>
+                <div class="stats-row">
+                    <div class="stat-badge" id="stat-acc">Acc: --</div>
+                    <div class="stat-badge" style="color:var(--success)"><span id="stat-correct">0</span> 匹配</div>
+                    <div class="stat-badge" style="color:var(--error)"><span id="stat-wrong">0</span> 错误</div>
+                    <div class="stat-badge" style="color:var(--text-muted)"><span id="stat-skip">0</span> 跳过</div>
+                </div>
+            </div>
+
+            <!-- MLLM & Image Info Grid -->
+            <div class="info-grid">
+                <!-- 左侧图像面板 -->
+                <div class="info-panel">
+                    <h3>🖼️ 测试图像 (Test Images)</h3>
+                    <div id="image-container">
+                        <div class="empty-image-ph">图片未找到</div>
+                    </div>
+                </div>
+                
+                <!-- 右侧推理记录面板 -->
+                <div class="info-panel">
+                    <h3>🧠 MLLM 场景理解 (scene.json)</h3>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <div class="kv-row"><span class="kv-key">Technique:</span><span class="kv-val" id="meta-technique">--</span></div>
+                        <div class="kv-row"><span class="kv-key">Data Type:</span><span class="kv-val" id="meta-datatype">--</span></div>
+                        <div class="kv-row"><span class="kv-key">Camera:</span><span class="kv-val" id="meta-camera">--</span></div>
+                    </div>
+
+                    <h4 style="font-size: 0.85rem; color: #cbd5e1; margin-bottom: 0.5rem;">Reasoning (推理过程):</h4>
+                    <div class="reasoning-text" id="detail-reasoning">
+                        未找到推理记录。
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; margin-top: 1rem;">📊 维度评估细节 (Dimensions Evaluation)</h3>
+            <div class="table-container">
+                <table id="detail-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px; text-align:center;">状态</th>
+                            <th style="width: 25%;">属性名 (Dimension)</th>
+                            <th style="width: 35%;">期望值 (Ground Truth)</th>
+                            <th style="width: 35%;">预测值 (Predicted)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detail-tbody">
+                        <!-- Rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div style="height: 50px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Store parsed global data
+        window.evalData = null;
+        window.sceneDataMap = {}; // scene_id -> { sceneJson, imageFile }
+
+        document.getElementById('dir-input').addEventListener('change', async function(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            // 1. Locate eval_v5_result.json
+            const evalFile = files.find(f => f.name === 'eval_v5_result.json' || f.webkitRelativePath.endsWith('eval_v5_result.json'));
+            if (!evalFile) {
+                alert('在这个文件夹中未能找到 eval_v5_result.json！请重新选择含有评估结果的目录。');
+                return;
+            }
+
+            // Show a simple loading state (optional UI enhancement)
+            document.querySelector('.upload-card h2').innerText = "加载中...";
+            document.querySelector('.upload-card p').innerText = "正在解析文件...";
+
+            const scenePromises = [];
+
+            // 2. Discover related scene.json and images for each scene
+            files.forEach(f => {
+                const parts = f.webkitRelativePath.split('/');
+                if (parts.length < 2) return;
+                
+                // e.g. test_3-18-r/glyphs_001/scene.json -> scene_id = glyphs_001
+                const parentDirName = parts[parts.length - 2];
+
+                if (f.name === 'scene.json') {
+                    scenePromises.push(
+                        f.text().then(text => {
+                            try {
+                                if (!window.sceneDataMap[parentDirName]) window.sceneDataMap[parentDirName] = {};
+                                window.sceneDataMap[parentDirName].sceneJson = JSON.parse(text);
+                            } catch(err) { console.error('Parse scene json error:', err); }
+                        })
+                    );
+                } else if (f.name === 'mllm_prompt_image.png' || f.name === 'input_resized.png' || f.name === 'concat_image.png') {
+                    if (!window.sceneDataMap[parentDirName]) window.sceneDataMap[parentDirName] = {};
+                    
+                    // Prefer mllm_prompt_image.png over others if multiple exist
+                    if (f.name.includes('prompt') || !window.sceneDataMap[parentDirName].imageFile) {
+                        window.sceneDataMap[parentDirName].imageFile = f;
+                    }
+                }
+            });
+
+            try {
+                // Parse eval file
+                const evalText = await evalFile.text();
+                window.evalData = JSON.parse(evalText);
+
+                // Wait for all scene.json texts to parse
+                await Promise.all(scenePromises);
+
+                processData(window.evalData);
+                
+                // Fade out overlay
+                document.getElementById('upload-overlay').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('upload-overlay').style.display = 'none';
+                }, 400);
+
+            } catch (err) {
+                alert('解析文件时报错: ' + err.message);
+            }
+        });
+
+        function getAccClass(acc) {
+            if (acc >= 0.8) return 'high';
+            if (acc >= 0.5) return 'mid';
+            return 'low';
+        }
+
+        function formatVal(val) {
+            if (val === null) return `<span class="val-box" style="color: rgba(255,255,255,0.3)">null</span>`;
+            if (typeof val === 'boolean') return `<span class="val-box" style="color:${val?'var(--success)':'var(--error)'}">${val}</span>`;
+            if (typeof val === 'object') return `<span class="val-box">${JSON.stringify(val, null, 1).replace(/{|}|\[|\]/g, '').trim() || JSON.stringify(val)}</span>`;
+            return `<span class="val-box">${val}</span>`;
+        }
+
+        function processData(data) {
+            const results = data.results || (Array.isArray(data) ? data : []);
+            if (results.length === 0) return;
+
+            // Calc avg acc
+            let totalAcc = 0;
+            if (data.overall_metrics && data.overall_metrics.mean_accuracy) {
+                totalAcc = data.overall_metrics.mean_accuracy;
+            } else {
+                let sum = 0;
+                results.forEach(r => sum += (r.summary?.accuracy || 0));
+                totalAcc = sum / results.length;
+            }
+            
+            document.getElementById('global-acc').innerText = `总体准确率: ${(totalAcc * 100).toFixed(1)}%`;
+            document.getElementById('global-scenes').innerText = `已评估场景: ${results.length} 个`;
+
+            const listEl = document.getElementById('scene-list');
+            listEl.innerHTML = '';
+
+            let highCount = 0, midCount = 0, lowCount = 0;
+            let techStats = {};
+            let dimStats = {};
+
+            results.forEach((item, index) => {
+                // Collect stats
+                let a = item.summary ? item.summary.accuracy : 0;
+                if (a >= 0.8) highCount++;
+                else if (a >= 0.5) midCount++;
+                else lowCount++;
+
+                let tech = item.technique || 'unknown';
+                if (!techStats[tech]) techStats[tech] = { correct: 0, total: 0 };
+                if (item.summary) {
+                    techStats[tech].correct += item.summary.correct;
+                    techStats[tech].total += item.summary.total;
+                }
+
+                if (item.dimensions) {
+                    for (const [dimKey, dimVal] of Object.entries(item.dimensions)) {
+                        if (dimVal.correct !== null && dimVal.correct !== undefined) {
+                            if (!dimStats[dimKey]) dimStats[dimKey] = { correct: 0, total: 0 };
+                            dimStats[dimKey].total++;
+                            if (dimVal.correct === true) dimStats[dimKey].correct++;
+                        }
+                    }
+                }
+                const el = document.createElement('div');
+                el.className = 'scene-item';
+                
+                let acc = item.summary ? item.summary.accuracy : 0;
+                let pct = (acc * 100).toFixed(0);
+
+                el.innerHTML = `
+                    <span class="scene-name">${item.scene_id || '未知场景 ' + index}</span>
+                    <span class="scene-acc ${getAccClass(acc)}">${pct}%</span>
+                `;
+
+                el.addEventListener('click', () => {
+                    document.querySelectorAll('.scene-item').forEach(i => i.classList.remove('active'));
+                    el.classList.add('active');
+                    renderDetail(item);
+                });
+
+                listEl.appendChild(el);
+            });
+
+            // Render Overview Dists
+            const totalScenes = results.length;
+            document.getElementById('acc-distribution').innerHTML = 
+                renderBar('高准确率 (≥80%)', highCount, totalScenes, 'var(--success)') +
+                renderBar('中等准确率 (50%-80%)', midCount, totalScenes, 'var(--warning)') +
+                renderBar('低准确率 (<50%)', lowCount, totalScenes, 'var(--error)');
+
+            let techHtml = '';
+            for (const [t, s] of Object.entries(techStats)) {
+                let p = s.total > 0 ? (s.correct / s.total) : 0;
+                let c = p >= 0.8 ? 'var(--success)' : (p >= 0.5 ? 'var(--warning)' : 'var(--error)');
+                techHtml += renderBar(t, s.correct, s.total, c, `${(p*100).toFixed(1)}%`);
+            }
+            document.getElementById('tech-distribution').innerHTML = techHtml;
+
+            let dimHtml = '';
+            const dimArr = Object.entries(dimStats).sort((a,b) => (b[1].correct/b[1].total) - (a[1].correct/a[1].total));
+            for (const [d, s] of dimArr) {
+                let p = s.total > 0 ? (s.correct / s.total) : 0;
+                let c = p >= 0.8 ? 'var(--success)' : (p >= 0.5 ? 'var(--warning)' : 'var(--error)');
+                dimHtml += renderBar(d.replace(/_/g, ' '), s.correct, s.total, c, `${(p*100).toFixed(1)}%`);
+            }
+            document.getElementById('dim-distribution').innerHTML = dimHtml;
+
+            showOverview(); // Automatically show overview after load
+        }
+
+        function renderBar(label, value, max, color, customText) {
+            let pct = max > 0 ? (value / max * 100) : 0;
+            let displayVal = customText || value;
+            return `
+                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
+                    <span style="width: 140px; text-transform: capitalize; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${label}">${label}</span>
+                    <div style="flex: 1; background: rgba(255,255,255,0.05); height: 8px; border-radius: 4px; margin: 0 1rem; overflow: hidden;">
+                        <div style="width: ${pct}%; background: ${color}; height: 100%; border-radius: 4px; transition: width 0.8s ease-out;"></div>
+                    </div>
+                    <span style="width: 45px; text-align: right; color: var(--text-main); font-weight: 600;">${displayVal}</span>
+                </div>
+            `;
+        }
+
+        function showOverview() {
+            document.querySelectorAll('.scene-item').forEach(i => i.classList.remove('active'));
+            document.getElementById('detail-view').style.display = 'none';
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('overview-view').style.display = 'block';
+            document.getElementById('main-scroll').scrollTop = 0;
+        }
+
+        function renderDetail(item) {
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('overview-view').style.display = 'none';
+            document.getElementById('detail-view').style.display = 'block';
+            document.getElementById('main-scroll').scrollTop = 0;
+
+            const sceneId = item.scene_id;
+            document.getElementById('detail-title').innerText = sceneId;
+            
+            // Stats
+            if (item.summary) {
+                document.getElementById('stat-acc').innerText = `准确率: ${(item.summary.accuracy * 100).toFixed(1)}%`;
+                document.getElementById('stat-correct').innerText = item.summary.correct;
+                document.getElementById('stat-wrong').innerText = item.summary.incorrect;
+                document.getElementById('stat-skip').innerText = item.summary.skipped;
+            }
+
+            // MLLM metadata loading
+            const extra = window.sceneDataMap[sceneId] || {};
+            
+            // Load Image
+            const imgContainer = document.getElementById('image-container');
+            if (extra.imageFile) {
+                const url = URL.createObjectURL(extra.imageFile);
+                imgContainer.innerHTML = `<img class="mllm-image" src="${url}" alt="${sceneId}">`;
+            } else {
+                imgContainer.innerHTML = `<div class="empty-image-ph">图片文件缺失或未上传</div>`;
+            }
+
+            // Load Metadata & Reasoning
+            const metaTech = document.getElementById('meta-technique');
+            const metaData = document.getElementById('meta-datatype');
+            const metaCamera = document.getElementById('meta-camera');
+            const detailReason = document.getElementById('detail-reasoning');
+
+            if (extra.sceneJson) {
+                const sJson = extra.sceneJson;
+                metaTech.innerText = sJson.technique || '--';
+                metaData.innerText = sJson.data_type || '--';
+                
+                if (sJson.technique_params && sJson.technique_params.mllm) {
+                    const mllm = sJson.technique_params.mllm;
+                    detailReason.innerText = mllm.reasoning || '（空）';
+                    
+                    if (mllm.camera_viewpoint) {
+                        metaCamera.innerText = `${mllm.camera_viewpoint.viewpoint || ''} - ${mllm.camera_viewpoint.description || ''}`;
+                    } else {
+                        metaCamera.innerText = '--';
+                    }
+                } else {
+                    detailReason.innerText = '未找到 MLLM 详细输出结构 (technique_params.mllm)';
+                    metaCamera.innerText = '--';
+                }
+            } else {
+                metaTech.innerText = '--';
+                metaData.innerText = '--';
+                metaCamera.innerText = '--';
+                detailReason.innerText = '目录中缺少 scene.json，无法展示拓展信息。';
+            }
+
+            // Load Table
+            const tbody = document.getElementById('detail-tbody');
+            tbody.innerHTML = '';
+            if (item.dimensions) {
+                // sort: incorrect properties at the top, then correct, then skipped
+                const entries = Object.entries(item.dimensions).sort((a,b) => {
+                    const stA = a[1].correct;
+                    const stB = b[1].correct;
+                    if (stA === false && stB !== false) return -1;
+                    if (stA !== false && stB === false) return 1;
+                    if (stA === true && stB === null) return -1;
+                    if (stA === null && stB === true) return 1;
+                    return 0;
+                });
+
+                entries.forEach(([key, val]) => {
+                    let stClass = 'skipped-row skipped';
+                    let icon = '-';
+                    if (val.correct === true) { stClass = 'correct-row correct'; icon = '✓'; }
+                    else if (val.correct === false) { stClass = 'incorrect-row incorrect'; icon = '✗'; }
+
+                    const tr = document.createElement('tr');
+                    tr.className = stClass;
+
+                    tr.innerHTML = `
+                        <td style="text-align:center;"><div class="status-icon">${icon}</div></td>
+                        <td style="font-weight: 500">${key.replace(/_/g, ' ')}</td>
+                        <td>${formatVal(val.expected)}</td>
+                        <td>${formatVal(val.actual)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+    </script>
+</body>
+</html>

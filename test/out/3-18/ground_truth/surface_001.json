@@ -1,0 +1,50 @@
+{
+  "scene_id": "surface_001",
+  "technique": "surface",
+  "global_env": {
+    "background_color": "#000000",
+    "lighting_model": "shaded",
+    "coloring_state": "mapped",
+    "colormap_category": "rainbow",
+    "colormap_name": "Turbo"
+  },
+  "object_attrs": {
+    "surface_origin": "isosurface",
+    "shading_material": "specular",
+    "mesh_overlay": false,
+    "coloring_logic": "mapped"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "scalar_range": [
+      0.0,
+      1.0
+    ],
+    "scalar_field": "v02",
+    "isovalues": [
+      0.25,
+      0.5,
+      0.75
+    ]
+  },
+  "camera": {
+    "position": [
+      3537453.1758895116,
+      3258302.117330008,
+      4716604.234612016
+    ],
+    "focal_point": [
+      -8.600018918514252e-05,
+      900000.0000130002,
+      -2.1999934688210487e-05
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

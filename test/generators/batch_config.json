@@ -1,0 +1,178 @@
+{
+  "points": [
+    {
+      "rendering_primitive": "sphere",
+      "coloring_logic": "mapped",
+      "distribution": "random",
+      "background_color": "#000000",
+      "colormap_name": "Turbo",
+      "point_size": 2.0
+    },
+    {
+      "rendering_primitive": "sphere",
+      "coloring_logic": "mapped",
+      "distribution": "grid_aligned",
+      "background_color": "#1A1A2E",
+      "colormap_name": "Viridis",
+      "point_size": 5.0
+    },
+    {
+      "rendering_primitive": "pixel",
+      "coloring_logic": "mapped",
+      "distribution": "random",
+      "background_color": "#1E1E1E",
+      "colormap_name": "CoolWarm",
+      "point_size": 3.0
+    }
+  ],
+  "glyphs": [
+    {
+      "shape_type": "arrow",
+      "scaling_mode": "scaled",
+      "orientation": "ordered",
+      "coloring_logic": "mapped",
+      "background_color": "#1A1A2E",
+      "colormap_name": "Turbo",
+      "lighting_model": "shaded"
+    },
+    {
+      "shape_type": "cone",
+      "scaling_mode": "scaled",
+      "orientation": "ordered",
+      "coloring_logic": "mapped",
+      "background_color": "#000000",
+      "colormap_name": "Viridis",
+      "lighting_model": "shaded"
+    },
+    {
+      "shape_type": "arrow",
+      "scaling_mode": "scaled",
+      "orientation": "varied",
+      "coloring_logic": "mapped",
+      "background_color": "#1E1E1E",
+      "colormap_name": "CoolWarm",
+      "lighting_model": "shaded"
+    }
+  ],
+  "volume": [
+    {
+      "transfer_mode": "continuous",
+      "shadows": true,
+      "smoothness": "smooth",
+      "background_color": "#1A1A2E",
+      "colormap_name": "Turbo"
+    },
+    {
+      "transfer_mode": "contour_like",
+      "shadows": false,
+      "smoothness": "voxelized",
+      "background_color": "#000000",
+      "colormap_name": "Viridis"
+    },
+    {
+      "transfer_mode": "continuous",
+      "shadows": false,
+      "smoothness": "smooth",
+      "background_color": "#1E1E1E",
+      "colormap_name": "CoolWarm"
+    }
+  ],
+  "2d": [
+    {
+      "representation": "filled",
+      "orientation": "oblique",
+      "interpolation": "smooth",
+      "background_color": "#000000",
+      "colormap_name": "Turbo",
+      "lighting_model": "shaded"
+    },
+    {
+      "representation": "contour_lines",
+      "orientation": "orthogonal",
+      "interpolation": "blocky",
+      "background_color": "#1A1A2E",
+      "colormap_name": "Viridis",
+      "lighting_model": "flat"
+    },
+    {
+      "representation": "crinkle",
+      "orientation": "oblique",
+      "interpolation": "smooth",
+      "background_color": "#1E1E1E",
+      "colormap_name": "CoolWarm",
+      "lighting_model": "shaded"
+    }
+  ],
+  "surface": [
+    {
+      "surface_origin": "isosurface",
+      "shading_material": "specular",
+      "mesh_overlay": false,
+      "background_color": "#000000",
+      "colormap_name": "Turbo"
+    },
+    {
+      "surface_origin": "geometry",
+      "shading_material": "diffuse",
+      "mesh_overlay": true,
+      "background_color": "#1A1A2E",
+      "colormap_name": "Viridis"
+    },
+    {
+      "surface_origin": "isosurface",
+      "shading_material": "diffuse",
+      "mesh_overlay": true,
+      "background_color": "#1E1E1E",
+      "colormap_name": "CoolWarm"
+    }
+  ],
+  "wireframe": [
+    {
+      "render_style": "on_surface",
+      "line_coloring": "mapped",
+      "background_color": "#1A1A2E",
+      "colormap_name": "Turbo",
+      "lighting_model": "shaded"
+    },
+    {
+      "render_style": "on_surface",
+      "line_coloring": "mapped",
+      "background_color": "#000000",
+      "colormap_name": "Viridis",
+      "lighting_model": "shaded"
+    },
+    {
+      "render_style": "pure_wireframe",
+      "line_coloring": "mapped",
+      "background_color": "#1E1E1E",
+      "colormap_name": "CoolWarm",
+      "lighting_model": "flat"
+    }
+  ],
+  "streamlines": [
+    {
+      "visual_density": "sparse",
+      "geometry_style": "wire",
+      "coloring_logic": "mapped",
+      "background_color": "#000000",
+      "colormap_name": "Turbo",
+      "lighting_model": "shaded"
+    },
+    {
+      "visual_density": "dense",
+      "geometry_style": "tube",
+      "coloring_logic": "mapped",
+      "background_color": "#000000",
+      "colormap_name": "Viridis",
+      "lighting_model": "shaded"
+    },
+    {
+      "visual_density": "sparse",
+      "geometry_style": "tube",
+      "coloring_logic": "mapped",
+      "background_color": "#1E1E1E",
+      "colormap_name": "CoolWarm",
+      "lighting_model": "shaded"
+    }
+  ]
+}

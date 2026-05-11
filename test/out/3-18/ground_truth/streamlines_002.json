@@ -1,0 +1,47 @@
+{
+  "scene_id": "streamlines_002",
+  "technique": "streamlines",
+  "global_env": {
+    "background_color": "#000000",
+    "lighting_model": "flat",
+    "coloring_state": "uniform"
+  },
+  "object_attrs": {
+    "visual_density": "dense",
+    "geometry_style": "wire",
+    "coloring_logic": "uniform"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "num_seeds": 300,
+    "geometry_preset": {
+      "use_tube": false,
+      "use_ribbon": false,
+      "line_width": 1.0
+    },
+    "velocity_range": [
+      0.0,
+      59.63031408715793
+    ]
+  },
+  "camera": {
+    "position": [
+      249.50202492065728,
+      249.44988489151,
+      1418.061515867001
+    ],
+    "focal_point": [
+      249.50202492065728,
+      249.44988489151,
+      45.25126779079437
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}

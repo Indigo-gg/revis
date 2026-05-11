@@ -1,0 +1,6 @@
+{
+  "name": "slice_plane",
+  "description": "Simple VTK.js slice plane starter",
+  "applicable_data_types": ["vti", "vtk"],
+  "applicable_vis_types": ["slice_plane", "slice", "切面"]
+}

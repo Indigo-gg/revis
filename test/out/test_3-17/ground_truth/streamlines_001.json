@@ -1,0 +1,49 @@
+{
+  "scene_id": "streamlines_001",
+  "technique": "streamlines",
+  "global_env": {
+    "background_color": "#000000",
+    "lighting_model": "shaded",
+    "coloring_state": "mapped",
+    "colormap_category": "rainbow",
+    "colormap_name": "Turbo"
+  },
+  "object_attrs": {
+    "visual_density": "sparse",
+    "geometry_style": "tube",
+    "coloring_logic": "mapped"
+  },
+  "annotations": {
+    "legend_exists": false,
+    "axes_type": "none"
+  },
+  "vtk_params": {
+    "num_seeds": 100,
+    "geometry_preset": {
+      "use_tube": true,
+      "use_ribbon": false,
+      "tube_radius": 0.5
+    },
+    "velocity_range": [
+      0.0,
+      59.63031408715793
+    ]
+  },
+  "camera": {
+    "position": [
+      249.57658997923136,
+      249.2664890885353,
+      1409.7089875620359
+    ],
+    "focal_point": [
+      249.57658997923136,
+      249.2664890885353,
+      38.19201350212097
+    ],
+    "view_up": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  }
+}
