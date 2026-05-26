@@ -28,6 +28,12 @@ SUPPORTED_TEMPLATES = {
 
 
 def match_template(vis_type: str, data_type: str, state: SciVisState) -> dict[str, Any]:
+    if state.features is None:
+        return {
+            "error": "features_not_ready",
+            "message": "SciVisFeature is not available. Call normalize_features first.",
+            "phase": state.phase,
+        }
     candidates = []
     lowered = vis_type.lower()
     for name, meta in SUPPORTED_TEMPLATES.items():

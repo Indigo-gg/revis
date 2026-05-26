@@ -13,6 +13,8 @@ ToolCategory = Literal[
     "utility",
 ]
 
+PhaseTag = Literal["exploration", "generation", "knowledge", "other"]
+
 
 @dataclass
 class ArtifactRef:
@@ -60,4 +62,5 @@ class ToolEvent:
     tool_name: str
     ok: bool
     summary: str
+    phase_tag: PhaseTag = "other"
     artifacts: list[ArtifactRef] = field(default_factory=list)

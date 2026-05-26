@@ -33,7 +33,19 @@ def test_image_tools_extract_and_normalize(tmp_path: Path) -> None:
 
 
 def test_template_generation_writes_vite_starter(tmp_path: Path) -> None:
+    from scivis_agent.schemas.feature import SciVisFeature
+
     state = initialize_state(UserInput("generate", data_file="thermal.vti"))
+    # 预设 features，让 match_template 可以正常执行
+    state.features = SciVisFeature(
+        image={},
+        visualization_type={"value": "volume_rendering", "confidence": 0.8, "source": "test"},
+        background_color={},
+        colormap={},
+        labels=[],
+        camera={},
+        warnings=[],
+    )
     match = match_template("volume_rendering", "vti", state)
     assert match["candidates"][0]["template"] == "volume_rendering"
 

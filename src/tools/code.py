@@ -7,7 +7,7 @@ from typing import Any
 
 from scivis_agent.agent.state import SciVisState
 from scivis_agent.schemas.migration import ChangeItem, MigrationPlan
-from scivis_agent.schemas.tool import ArtifactRef, ToolResult
+from scivis_agent.schemas.tool import ArtifactRef, ToolError, ToolResult
 
 
 def analyze_code(file_path: str, state: SciVisState) -> dict[str, Any]:
@@ -38,7 +38,14 @@ def create_migration_plan(
     features: dict[str, Any],
     code_analysis: dict[str, Any],
     state: SciVisState,
-) -> MigrationPlan:
+) -> MigrationPlan | ToolResult:
+    if state.features is None:
+        return ToolResult(
+            tool_use_id="",
+            tool_name="create_migration_plan",
+            ok=False,
+            error=ToolError("features_not_ready", "Call normalize_features before creating migration plan."),
+        )
     items: list[ChangeItem] = []
     background = features.get("background_color", {}) if isinstance(features, dict) else {}
     bg_norm = background.get("normalized")

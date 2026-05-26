@@ -47,6 +47,13 @@ class SciVisPromptBuilder:
                 "- Mark unknown information as unknown instead of inventing values.",
                 "- Prefer structured JSON-like outputs for tool inputs.",
                 "- Do not emit huge intermediate data; use artifacts when available.",
+                "",
+                "Dependency rules:",
+                "- Exploration phase: call extract_palette, detect_colorbar, ocr_regions to gather raw data.",
+                "- You MUST call normalize_features to produce SciVisFeature before any migration tool.",
+                "- If state.features is null, migration tools (match_template, generate_from_template, "
+                "analyze_code, create_migration_plan) are NOT available.",
+                "- You may re-call extraction tools if features need refinement.",
             ]
         )
 
@@ -57,7 +64,11 @@ class SciVisPromptBuilder:
                 "- If code_file is present, use code_replace mode.",
                 "- In code_replace mode, create a migration plan and wait for user approval before modifying files.",
                 "- If data_file is present and no code_file is present, use template_generate mode.",
-                "- If neither data_file nor code_file is present, ask the user which mode they want.",
+                "- If neither data_file nor code_file is present (unknown mode):",
+                "  1. Ask the user what they want to achieve.",
+                "  2. If they want to generate new code, ask for data_file path.",
+                "  3. If they want to modify existing code, ask for code_file path.",
+                "  4. You may still extract features from reference_image if provided.",
             ]
         )
 

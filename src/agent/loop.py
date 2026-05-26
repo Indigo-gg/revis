@@ -71,9 +71,19 @@ class AgentRuntime:
 
             results = self.tool_runner.execute_tool_calls(response.tool_calls, state)
             self.messages.append_tool_results(state, results)
-            if any(not result.ok for result in results):
-                state.transition_reason = "tool_error"
+
+            # 检查是否有可恢复的错误
+            failed_results = [r for r in results if not r.ok and r.error and r.error.recoverable]
+            if failed_results:
+                state.recovery.last_error = failed_results[0].error.message
+                state.recovery.retry_count += 1
+                if state.recovery.retry_count <= state.recovery.max_retries:
+                    state.transition_reason = "tool_error_recoverable"
+                else:
+                    state.transition_reason = "tool_error_exhausted"
+                    state.add_warning(f"Recovery exhausted after {state.recovery.max_retries} retries.")
             else:
+                state.recovery.retry_count = 0
                 state.transition_reason = "tool_result"
         state.phase = "failed"
         state.add_warning("Max turns reached.")

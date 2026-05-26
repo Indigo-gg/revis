@@ -33,11 +33,30 @@ def test_skill_registry_loads_documents() -> None:
 
 def test_default_tool_registry_contains_core_tools() -> None:
     registry = build_default_tool_registry(SkillRegistry(ROOT / "skills"))
+    # features 未就绪时，只暴露探索类工具
     names = {spec.name for spec in registry.available_specs(initialize_state(UserInput("x")))}
+    assert {"extract_palette", "detect_colorbar", "normalize_features"} <= names
+    assert "generate_from_template" not in names  # 需要 features
+
+    # features 就绪后，暴露所有工具
+    from scivis_agent.schemas.feature import SciVisFeature
+    state = initialize_state(UserInput("x"))
+    state.features = SciVisFeature(
+        image={},
+        visualization_type={"value": "unknown", "confidence": 0.0, "source": "test"},
+        background_color={},
+        colormap={},
+        labels=[],
+        camera={},
+        warnings=[],
+    )
+    names = {spec.name for spec in registry.available_specs(state)}
     assert {"extract_palette", "detect_colorbar", "normalize_features", "generate_from_template"} <= names
 
 
 def test_runtime_executes_static_tool_call() -> None:
+    from scivis_agent.schemas.feature import SciVisFeature
+
     model = StaticModelClient(
         [
             ModelResponse(
@@ -56,6 +75,16 @@ def test_runtime_executes_static_tool_call() -> None:
     )
     runtime = build_runtime(workdir=ROOT, model_client=model)
     state = initialize_state(UserInput("match a template", data_file="a.vti"))
+    # 预设 features，让 match_template 可以正常执行
+    state.features = SciVisFeature(
+        image={},
+        visualization_type={"value": "volume_rendering", "confidence": 0.8, "source": "test"},
+        background_color={},
+        colormap={},
+        labels=[],
+        camera={},
+        warnings=[],
+    )
     final_state = runtime.run(state)
     assert final_state.transition_reason == "final"
     assert any(event.tool_name == "match_template" and event.ok for event in final_state.tool_events)

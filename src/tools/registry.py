@@ -47,8 +47,12 @@ class ToolRegistry:
 
     def available_specs(self, state: SciVisState) -> list[ToolSpec]:
         specs = list(self._specs.values())
+        # 审批期间隐藏文件修改工具
         if state.pending_approval:
-            return [spec for spec in specs if not spec.mutates_files]
+            specs = [s for s in specs if not s.mutates_files]
+        # features 未就绪时，隐藏消费类工具
+        if state.features is None:
+            specs = [s for s in specs if s.category not in ("migration_template", "migration_code")]
         return specs
 
     def openai_tools_for_state(self, state: SciVisState) -> list[dict]:

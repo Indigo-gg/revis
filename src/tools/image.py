@@ -125,6 +125,7 @@ def normalize_features(
     image_path: str,
     tool_outputs: list[dict[str, Any]],
     state: SciVisState,
+    vis_type_hint: str | None = None,
 ) -> dict[str, Any]:
     image = {"path": image_path}
     background_color: dict[str, Any] = {}
@@ -164,12 +165,30 @@ def normalize_features(
     if colormap.get("status") != "detected":
         warnings.append("No colorbar was detected.")
 
+    # 推断可视化类型
+    vis_type = "unknown"
+    vis_type_source = "agent_inference"
+    vis_type_confidence = 0.0
+
+    if vis_type_hint:
+        vis_type = vis_type_hint
+        vis_type_source = "user_hint"
+        vis_type_confidence = 0.7
+    elif state.input.user_request:
+        request_lower = state.input.user_request.lower()
+        for vtype in ["volume", "isosurface", "slice", "streamline", "glyph", "wireframe", "points"]:
+            if vtype in request_lower:
+                vis_type = vtype
+                vis_type_source = "agent_inference"
+                vis_type_confidence = 0.5
+                break
+
     features = {
         "image": image,
         "visualization_type": {
-            "value": "unknown",
-            "confidence": 0.0,
-            "source": "agent_inference",
+            "value": vis_type,
+            "confidence": vis_type_confidence,
+            "source": vis_type_source,
         },
         "background_color": background_color,
         "colormap": colormap,

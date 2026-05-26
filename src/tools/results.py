@@ -6,8 +6,15 @@ from scivis_agent.agent.model import ModelToolCall
 from scivis_agent.agent.state import SciVisState
 from scivis_agent.schemas.feature import SciVisFeature
 from scivis_agent.schemas.migration import MigrationPlan
-from scivis_agent.schemas.tool import ArtifactRef, ToolError, ToolEvent, ToolResult
+from scivis_agent.schemas.tool import ArtifactRef, PhaseTag, ToolError, ToolEvent, ToolResult
 from scivis_agent.tools.registry import ToolRegistry
+
+CATEGORY_TO_PHASE: dict[str, PhaseTag] = {
+    "extraction": "exploration",
+    "migration_template": "generation",
+    "migration_code": "generation",
+    "knowledge": "knowledge",
+}
 
 
 class ToolRunner:
@@ -60,6 +67,7 @@ class ToolRunner:
                 tool_name=call.name,
                 ok=result.ok,
                 summary=str(result.content)[:240],
+                phase_tag=CATEGORY_TO_PHASE.get(spec.category, "other"),
                 artifacts=result.artifacts,
             )
         )
